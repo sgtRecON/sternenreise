@@ -1,0 +1,115 @@
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;color:#e8eefc;
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent;cursor:default}
+#gl,#fx{position:fixed;inset:0;width:100%;height:100%;display:block}
+#gl{z-index:1}
+#vid{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;display:none;background:#000;will-change:transform}
+#fade{position:fixed;inset:0;z-index:2;background:#000;opacity:0;pointer-events:none}
+/* Raumschiff-Fenster: abgerundeter Rahmen, Vignette, leichte Spiegelung im Glas */
+#window{position:fixed;inset:0;z-index:2;pointer-events:none;display:none;border-radius:7vh;
+  box-shadow:inset 0 0 0 1.4vh #04060b,inset 0 0 0 1.7vh rgba(120,150,200,.18),inset 0 0 14vh 5vh rgba(0,0,0,.9);
+  background:linear-gradient(118deg,rgba(255,255,255,.045) 0%,rgba(255,255,255,0) 22%,rgba(255,255,255,0) 74%,rgba(160,190,255,.035) 88%,rgba(255,255,255,0) 100%)}
+body.ship #window{display:block}
+body.ship{background:#04060b}
+#fx{z-index:2;pointer-events:none}
+#caption{position:fixed;left:5vw;bottom:7vh;z-index:3;opacity:0;transition:opacity 2.5s ease;pointer-events:none;
+  text-shadow:0 0 12px #000,0 0 30px #000}
+#caption .t{font-size:clamp(22px,4.2vh,64px);font-weight:300;letter-spacing:.08em}
+#caption .s{font-size:clamp(13px,2vh,30px);opacity:.75;margin-top:.6vh;max-width:70vw;font-weight:300}
+#caption.show{opacity:1}
+#hint{position:fixed;top:4vh;left:50%;transform:translateX(-50%);z-index:3;font-size:clamp(12px,1.8vh,26px);
+  background:rgba(0,0,0,.45);padding:.8vh 2vh;border-radius:99px;opacity:0;transition:opacity 1.5s;pointer-events:none}
+#hint.show{opacity:.8}
+#dim{position:fixed;inset:0;z-index:4;background:#000;opacity:0;pointer-events:none;transition:opacity 3s linear}
+
+#menu{position:fixed;inset:0;z-index:5;overflow-y:auto;padding:5vh 5vw 8vh;
+  background:radial-gradient(ellipse at 50% 0%,rgba(10,20,50,.35),rgba(0,0,0,.72) 70%);
+  opacity:0;pointer-events:none;transition:opacity .8s;scrollbar-width:none}
+#menu::-webkit-scrollbar{display:none}
+#menu.open{opacity:1;pointer-events:auto}
+#menu h1{font-weight:200;letter-spacing:.35em;font-size:clamp(28px,6vh,90px);text-align:center;
+  text-shadow:0 0 30px rgba(120,170,255,.6)}
+#menu .tag{text-align:center;opacity:.6;font-size:clamp(12px,1.9vh,28px);margin:.5vh 0 3vh;letter-spacing:.15em}
+#menu h2{font-weight:300;font-size:clamp(16px,2.8vh,42px);letter-spacing:.12em;margin:3.5vh 0 1.6vh;opacity:.9}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(150px,17vw,420px),1fr));gap:2vh 1.4vw}
+.tile{position:relative;border:0;border-radius:1.4vh;overflow:hidden;background:#0b1224;color:inherit;
+  aspect-ratio:16/10;cursor:pointer;outline:none;transition:transform .25s,box-shadow .25s;text-align:left;font:inherit}
+.tile .bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.85}
+.tile .lbl{position:absolute;left:0;right:0;bottom:0;padding:1.2vh 1vw;
+  background:linear-gradient(transparent,rgba(0,0,0,.85));font-size:clamp(12px,2vh,30px);font-weight:400}
+.tile .lbl small{display:block;opacity:.65;font-size:.72em;margin-top:.2em;font-weight:300}
+.tile:focus,.tile:hover{transform:scale(1.05);box-shadow:0 0 0 .35vh #9cc4ff,0 0 4vh rgba(120,170,255,.55);z-index:2}
+.planet{position:absolute;left:50%;top:42%;width:46%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+  background-size:200% 100%;box-shadow:inset -2.2vh -1.4vh 3vh rgba(0,0,0,.92),0 0 2vh rgba(140,180,255,.25);animation:spin 40s linear infinite}
+@keyframes spin{from{background-position:0 0}to{background-position:-200% 0}}
+.tile.sun .planet{box-shadow:0 0 5vh rgba(255,190,80,.9)}
+.tile.space{background:radial-gradient(ellipse at 30% 30%,#1b2b5a,#04060d 70%)}
+.tile.aurora{background:linear-gradient(180deg,#02040a 0%,#06261f 45%,#0b3a2c 60%,#020407 100%)}
+.tile.aurora::before{content:"";position:absolute;inset:-30% -10% 30%;background:
+  radial-gradient(ellipse 60% 30% at 30% 60%,rgba(80,255,170,.55),transparent 70%),
+  radial-gradient(ellipse 50% 25% at 70% 45%,rgba(120,255,200,.4),transparent 70%),
+  radial-gradient(ellipse 40% 20% at 55% 30%,rgba(190,90,255,.35),transparent 70%);
+  filter:blur(6px);animation:aur 9s ease-in-out infinite alternate}
+.tile.aurora.space{background:radial-gradient(ellipse 120% 60% at 50% 120%,#0d2a55 0%,#04101f 50%,#000 75%)}
+@keyframes aur{from{transform:translateX(-6%) skewX(-8deg)}to{transform:translateX(6%) skewX(8deg)}}
+.set{display:flex;flex-wrap:wrap;gap:1.4vh 1vw}
+.btn{border:0;border-radius:99px;background:rgba(255,255,255,.08);color:inherit;font:inherit;
+  font-size:clamp(12px,2vh,30px);padding:1.2vh 2.2vw;cursor:pointer;outline:none;transition:background .2s,box-shadow .2s}
+.btn:focus,.btn:hover{background:rgba(156,196,255,.25);box-shadow:0 0 0 .3vh #9cc4ff}
+#splash{position:fixed;inset:0;z-index:10;background:radial-gradient(ellipse at 50% 40%,#0c1630,#000 70%);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:3vh;transition:opacity 2s ease;cursor:pointer}
+#splash .photo{display:none;height:58vh;aspect-ratio:4/3;max-width:80vw;border-radius:3vh;background:center/cover no-repeat;
+  box-shadow:0 0 0 .5vh rgba(200,220,255,.5),0 0 8vh rgba(120,170,255,.55);animation:float 9s ease-in-out infinite}
+#splash.hasphoto .photo{display:block}
+@keyframes float{0%,100%{transform:translateY(-1vh) scale(1)}50%{transform:translateY(1vh) scale(1.02)}}
+#splash .name{font-weight:200;letter-spacing:.3em;font-size:clamp(28px,7vh,110px);text-shadow:0 0 30px #000,0 0 60px rgba(120,170,255,.6);text-align:center}
+#splash.hasphoto .name{font-size:clamp(22px,5vh,80px)}
+#splash .wid{max-width:70vw;text-align:center;opacity:.75;font-size:clamp(13px,2.2vh,32px);font-weight:300;font-style:italic}
+#labels{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+#labels div{position:absolute;transform:translate(-50%,-50%);font-size:clamp(11px,1.9vh,28px);color:#cfe0ff;letter-spacing:.08em;
+  text-shadow:0 0 8px #000;white-space:nowrap;transition:opacity 1.5s}
+#labels div.pl{color:#ffe2a8}
+#funk{position:fixed;right:4vw;bottom:6vh;z-index:3;display:flex;align-items:center;gap:1.5vh;max-width:46vw;opacity:0;
+  transform:translateY(2vh);transition:opacity 1.2s,transform 1.2s;pointer-events:none}
+#funk.show{opacity:1;transform:none}
+#funk .pic{flex:none;width:13vh;height:13vh;border-radius:50%;background:center/cover no-repeat #10203d;
+  box-shadow:0 0 0 .4vh #9cc4ff,0 0 3vh rgba(120,170,255,.7)}
+#funk.nopic .pic{display:none}
+#funk .txt{background:rgba(8,16,36,.82);border:.2vh solid rgba(156,196,255,.5);border-radius:2vh;padding:1.4vh 1.8vh;
+  font-size:clamp(13px,2.3vh,34px);line-height:1.35;box-shadow:0 0 3vh rgba(0,0,0,.6)}
+#funk .txt::before{content:"📡 Funkspruch";display:block;font-size:.6em;letter-spacing:.2em;opacity:.6;margin-bottom:.4vh;text-transform:uppercase}
+#big{position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);z-index:3;text-align:center;pointer-events:none;opacity:0;transition:opacity 2s}
+#big.show{opacity:1}
+#big img{height:52vh;max-width:70vw;border-radius:3vh;object-fit:cover;box-shadow:0 0 0 .5vh rgba(255,230,180,.55),0 0 9vh rgba(255,200,120,.5)}
+#big .t{margin-top:2.5vh;font-size:clamp(16px,3.4vh,52px);font-weight:300;letter-spacing:.05em;text-shadow:0 0 20px #000;padding:0 8vw}
+#clock{position:fixed;left:5vw;top:5vh;z-index:3;font-size:clamp(12px,2vh,30px);letter-spacing:.1em;opacity:0;
+  transition:opacity 2s;color:#cfe0ff;text-shadow:0 0 10px #000;pointer-events:none}
+.tile.bday{background:radial-gradient(ellipse at 50% 30%,#3a2a10,#120a20 60%,#04040a)}
+.tile .emo{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-size:clamp(30px,8vh,120px);filter:drop-shadow(0 0 2vh rgba(255,200,120,.6))}
+#red{position:fixed;inset:0;z-index:4;background:#ff4a20;mix-blend-mode:multiply;opacity:0;pointer-events:none}
+#splash.hide{opacity:0;pointer-events:none}
+#credits{position:fixed;inset:0;z-index:6;background:rgba(0,0,0,.92);overflow-y:auto;padding:6vh 7vw;font-size:clamp(12px,1.9vh,26px);line-height:1.6}
+#credits h2{font-weight:300;margin-bottom:2vh}
+#credits li{margin-left:1.2em;opacity:.85}
+#credits .btn{margin-top:3vh}
+
+/* Eis-Design (Einstellung "Design: Eis") */
+body.ice #menu{background:radial-gradient(ellipse 90% 60% at 50% 0%,rgba(120,190,255,.16),transparent 70%),rgba(2,8,20,.82)}
+body.ice #menu h1{color:#e8f6ff;text-shadow:0 0 2vh rgba(150,215,255,.9),0 0 6vh rgba(90,170,255,.5)}
+body.ice #menu h2{color:#cfeaff;text-shadow:0 0 1.2vh rgba(140,200,255,.6)}
+body.ice .tile:focus,body.ice .tile:hover{box-shadow:0 0 0 .4vh #dff3ff,0 0 4vh rgba(150,215,255,.8)}
+body.ice .btn{background:rgba(180,225,255,.1);border:1px solid rgba(200,235,255,.25)}
+body.ice .btn:focus,body.ice .btn:hover{background:rgba(180,225,255,.3);box-shadow:0 0 0 .3vh #e6f6ff,0 0 3vh rgba(150,215,255,.7)}
+.tile.ice{box-shadow:inset 0 0 3vh rgba(170,220,255,.35)}
+.tile.aurora.ice{background:linear-gradient(180deg,#02060f 0%,#0a2a45 50%,#bcd8ee 100%)}
+#labels div.con{color:#ffdca0;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:clamp(14px,3vh,44px);letter-spacing:.12em;
+  text-shadow:0 0 1.2vh rgba(255,180,80,.8),0 0 8px #000;margin-top:-7vh}
+.overlay.counter{position:fixed;left:0;right:0;top:9vh;z-index:3;text-align:center;pointer-events:none;color:#ffe2a8;text-shadow:0 0 2vh rgba(255,170,60,.6),0 0 10px #000}
+.overlay.counter b{display:block;font-weight:300;font-size:clamp(26px,7vh,110px);letter-spacing:.04em}
+.overlay.counter span{display:block;font-size:clamp(12px,2.2vh,34px);opacity:.85;letter-spacing:.1em;margin-top:.6vh}
+/* Alles bewegt sich: Kachelbilder fahren langsam (Kamerafahrt), Symbole schweben */
+.tile .bg{animation:kb 26s ease-in-out infinite alternate}
+.tile:nth-child(2n) .bg{animation-duration:31s;animation-direction:alternate-reverse}
+@keyframes kb{from{transform:scale(1.05) translate(-2%,-1%)}to{transform:scale(1.18) translate(2%,1.5%)}}
+.tile .emo{animation:float 6s ease-in-out infinite}
+#splash .photo{animation:kb 30s ease-in-out infinite alternate}

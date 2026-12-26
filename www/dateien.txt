@@ -1,0 +1,10 @@
+# Liste aller Dateien, die die App von GitHub aktualisiert.
+# Privates (echtes Foto, Geburtsdaten in einstellungen.json, Sprachaufnahmen) steht absichtlich NICHT hier:
+# Es steckt nur in der APK und gehört nicht auf das öffentliche GitHub.
+index.html
+style.css
+app.js
+three.module.min.js
+data/sky.js
+persoenlich/pilot.jpg
+persoenlich/show-ende.jpg
